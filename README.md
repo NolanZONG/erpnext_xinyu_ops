@@ -149,3 +149,23 @@ Access site from browser and init. After init completed, ensure the scheduler is
 ```bash
 docker compose exec backend bench --site erp scheduler status
 ```
+# Troubleshooting
+
+## Invalid Origin in browser
+There is an issue in websocket if using IP as the host
+```bash
+docker compose cp frontend:/templates/nginx/frappe.conf.template ./frappe.conf.template
+edit /socket.io part
+change $host to ${RAPPE_SITE_NAME_HEADER}
+docker compose up -d frontend
+docker compose exec frontend grep -A12 "/socket.io" /etc/nginx/conf.d/frappe.conf
+```
+confirm if the configuration is changed as expected
+
+## Error connecting to socket.io: Unauthorized: TypeError: fetch failed
+The reason is thta `websever_host` and `webserver_port` is unset.
+```bash
+docker compose exec backend bench set-config -g webserver_host backend
+docker compose exec backend bench set-config -gp webserver_port 8000
+docker compose restart websocket frontend
+```
